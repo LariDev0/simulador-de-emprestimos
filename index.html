@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Análise de Risco de Crédito</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="simulator-container">
+        <header>
+            <h1>Simulador de Análise de Risco de Crédito</h1>
+            <p class="subtitle">Baseado em Lógica Nebulosa (Fuzzy)</p>
+        </header>
+        
+        <div class="input-sliders">
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Renda Mensal</span>
+                    <span class="slider-value">R$ <output id="renda-value">4.500</output></span>
+                </div>
+                <input type="range" id="renda" min="0" max="10000" value="4500" step="100">
+                <div class="slider-info">
+                    <span>Baixa</span>
+                    <span>Média</span>
+                    <span>Alta</span>
+                </div>
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Score de Crédito</span>
+                    <span class="slider-value"><output id="score-value">650</output>/1000</span>
+                </div>
+                <input type="range" id="score" min="0" max="1000" value="650" step="10">
+                <div class="slider-info">
+                    <span>Ruim</span>
+                    <span>Regular</span>
+                    <span>Bom</span>
+                </div>
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Endividamento</span>
+                    <span class="slider-value"><output id="endividamento-value">35</output>%</span>
+                </div>
+                <input type="range" id="endividamento" min="0" max="100" value="35" step="1">
+                <div class="slider-info">
+                    <span>Baixo</span>
+                    <span>Médio</span>
+                    <span>Alto</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="simulation-result">
+            <p class="result-title">Risco de Crédito Calculado:</p>
+            <div class="result-value" id="risco-value">42%</div>
+            
+            <div class="risk-meter">
+                <div class="risk-indicator" id="risk-indicator" style="left: 42%;"></div>
+            </div>
+            <div class="risk-labels">
+                <span>Baixo (0-30%)</span>
+                <span>Médio (30-60%)</span>
+                <span>Alto (60-100%)</span>
+            </div>
+            
+            <div class="decision" id="decision">Em Análise</div>
+        </div>
+        
+        <div class="explanation">
+            <h3>Como funciona a análise?</h3>
+            <p>Este simulador utiliza lógica nebulosa (fuzzy) para avaliar o risco de crédito com base em três fatores: renda mensal, score de crédito e nível de endividamento. O sistema aplica regras especializadas para determinar a probabilidade de inadimplência e calcular um percentual de risco.</p>
+        </div>
+    </div>
+
+    <script>
+        // Script para atualizar os valores dos sliders
+        document.addEventListener('DOMContentLoaded', function() {
+            const rendaSlider = document.getElementById('renda');
+            const scoreSlider = document.getElementById('score');
+            const endividamentoSlider = document.getElementById('endividamento');
+            
+            const rendaValue = document.getElementById('renda-value');
+            const scoreValue = document.getElementById('score-value');
+            const endividamentoValue = document.getElementById('endividamento-value');
+            const riscoValue = document.getElementById('risco-value');
+            const decision = document.getElementById('decision');
+            const riskIndicator = document.getElementById('risk-indicator');
+            
+            function updateSimulation() {
+                // Valores atuais dos sliders
+                const renda = parseInt(rendaSlider.value);
+                const score = parseInt(scoreSlider.value);
+                const endividamento = parseInt(endividamentoSlider.value);
+                
+                // Atualiza os valores exibidos
+                rendaValue.textContent = renda.toLocaleString('pt-BR');
+                scoreValue.textContent = score;
+                endividamentoValue.textContent = endividamento;
+                
+                // Simulação simplificada do cálculo de risco
+                // Quanto maior a renda e score, menor o risco
+                // Quanto maior o endividamento, maior o risco
+                let risco = 50; // Valor base
+                
+                // Ajusta com base na renda
+                if (renda > 8000) risco -= 20;
+                else if (renda > 5000) risco -= 10;
+                else if (renda < 2000) risco += 20;
+                else if (renda < 3500) risco += 10;
+                
+                // Ajusta com base no score
+                if (score > 800) risco -= 20;
+                else if (score > 600) risco -= 10;
+                else if (score < 400) risco += 20;
+                else if (score < 500) risco += 10;
+                
+                // Ajusta com base no endividamento
+                if (endividamento > 60) risco += 20;
+                else if (endividamento > 40) risco += 10;
+                else if (endividamento < 20) risco -= 10;
+                
+                // Mantém o risco entre 0 e 100
+                risco = Math.max(0, Math.min(100, risco));
+                
+                // Atualiza a exibição do risco
+                riscoValue.textContent = Math.round(risco) + '%';
+                riskIndicator.style.left = risco + '%';
+                
+                // Toma decisão com base no risco
+                if (risco < 30) {
+                    decision.textContent = 'Empréstimo Aprovado';
+                    decision.className = 'decision approved';
+                } else if (risco < 60) {
+                    decision.textContent = 'Empréstimo em Análise';
+                    decision.className = 'decision analysis';
+                } else {
+                    decision.textContent = 'Empréstimo Reprovado';
+                    decision.className = 'decision rejected';
+                }
+            }
+            
+            // Adiciona event listeners para os sliders
+            rendaSlider.addEventListener('input', updateSimulation);
+            scoreSlider.addEventListener('input', updateSimulation);
+            endividamentoSlider.addEventListener('input', updateSimulation);
+            
+            // Executa a simulação inicial
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
